@@ -20,6 +20,7 @@ const STATUS_FILTERS: (JobStatus | 'All')[] = [
 	'Interview',
 	'Offer',
 	'Rejected',
+	'Saved',
 ];
 
 function filterTabStyle(active: boolean) {
