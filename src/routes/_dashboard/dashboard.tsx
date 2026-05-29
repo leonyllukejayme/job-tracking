@@ -51,10 +51,11 @@ function DashboardPage() {
 	const totalApps = jobs.length;
 	const interviews = jobs.filter((j) => j.status === 'Interview').length;
 	const offers = jobs.filter((j) => j.status === 'Offer').length;
+	const rejected = jobs.filter((j) => j.status === 'Rejected').length;
 	const responseRate =
 		totalApps > 0
 			? Math.round(
-					((interviews + offers) / totalApps) * 100,
+					((interviews + offers + rejected) / totalApps) * 100,
 				)
 			: 0;
 
