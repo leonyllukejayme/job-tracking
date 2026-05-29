@@ -16,9 +16,12 @@ import {
 	ExternalLink,
 	Loader2,
 	Trash2,
+	MoreVertical,
+	Edit2,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { UpdateStatusModal, type JobStatus } from '../../components/UpdateStatusModal';
+import { ConfirmModal } from '../../components/ConfirmModal';
 import { useJob, useUpdateJob, useDeleteJob } from '../../hooks/useJobs';
 
 export const Route = createFileRoute('/_dashboard/job/$jobId')({
@@ -91,6 +94,7 @@ function formatSource(s: string): string {
 		linkedin: 'LinkedIn',
 		indeed: 'Indeed',
 		'company-site': 'Company Website',
+		jobstreet:'Jobstreet',
 		referral: 'Referral',
 		other: 'Other',
 	};
@@ -105,6 +109,20 @@ function JobDetailsPage() {
 	const removeJob = useDeleteJob();
 
 	const [modalOpen, setModalOpen] = useState(false);
+	const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+	const [dropdownOpen, setDropdownOpen] = useState(false);
+	const dropdownRef = useRef<HTMLDivElement>(null);
+
+	// Click outside handler for dropdown
+	useEffect(() => {
+		const handleClickOutside = (event: MouseEvent) => {
+			if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+				setDropdownOpen(false);
+			}
+		};
+		document.addEventListener('mousedown', handleClickOutside);
+		return () => document.removeEventListener('mousedown', handleClickOutside);
+	}, []);
 
 	function handleStatusSave(newStatus: JobStatus) {
 		if (!job) return;
@@ -114,11 +132,13 @@ function JobDetailsPage() {
 		);
 	}
 
-	function handleDelete() {
+	function confirmDelete() {
 		if (!job) return;
-		if (!confirm(`Delete "${job.role}" at ${job.company}?`)) return;
 		removeJob.mutate(job.id, {
-			onSuccess: () => navigate({ to: '/applications' }),
+			onSuccess: () => {
+				setDeleteModalOpen(false);
+				navigate({ to: '/applications' });
+			},
 		});
 	}
 
@@ -210,17 +230,40 @@ function JobDetailsPage() {
 						<Pencil size={15} />
 						Update Status
 					</button>
-					<button
-						onClick={handleDelete}
-						disabled={removeJob.isPending}
-						className="inline-flex items-center gap-1.5 px-3 py-2 bg-white text-rose-600 border border-rose-200 rounded-lg text-sm font-medium cursor-pointer hover:bg-rose-50 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
-					>
-						{removeJob.isPending ? (
-							<Loader2 size={15} className="animate-spin" />
-						) : (
-							<Trash2 size={15} />
+
+					<div className="relative" ref={dropdownRef}>
+						<button
+							onClick={() => setDropdownOpen(!dropdownOpen)}
+							className="inline-flex items-center justify-center w-9 h-9 bg-white text-on-surface-muted border border-outline rounded-lg cursor-pointer hover:bg-surface-low transition-colors"
+						>
+							<MoreVertical size={16} />
+						</button>
+
+						{dropdownOpen && (
+							<div className="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-[0_8px_30px_rgba(0,35,111,0.15)] border border-outline py-1.5 z-10 animate-in fade-in zoom-in-95 duration-100">
+								<button
+									onClick={() => {
+										setDropdownOpen(false);
+										navigate({ to: '/edit-job/$jobId', params: { jobId: job.id } });
+									}}
+									className="w-full text-left px-4 py-2 text-sm font-medium text-on-surface hover:bg-surface-low flex items-center gap-2 bg-transparent border-none cursor-pointer"
+								>
+									<Edit2 size={15} className="text-on-surface-muted" />
+									Edit Details
+								</button>
+								<button
+									onClick={() => {
+										setDropdownOpen(false);
+										setDeleteModalOpen(true);
+									}}
+									className="w-full text-left px-4 py-2 text-sm font-medium text-rose-600 hover:bg-rose-50 flex items-center gap-2 bg-transparent border-none cursor-pointer mt-0.5"
+								>
+									<Trash2 size={15} />
+									Delete Application
+								</button>
+							</div>
 						)}
-					</button>
+					</div>
 				</div>
 			</div>
 
@@ -340,6 +383,17 @@ function JobDetailsPage() {
 				currentStatus={job.status}
 				onClose={() => setModalOpen(false)}
 				onSave={handleStatusSave}
+			/>
+
+			{/* Confirm Delete Modal */}
+			<ConfirmModal
+				isOpen={deleteModalOpen}
+				title="Delete Job Application"
+				description={`Are you sure you want to delete your application for "${job.role}" at ${job.company}? This action cannot be undone.`}
+				confirmText="Delete Application"
+				onConfirm={confirmDelete}
+				onCancel={() => setDeleteModalOpen(false)}
+				isDestructive={true}
 			/>
 		</main>
 	);

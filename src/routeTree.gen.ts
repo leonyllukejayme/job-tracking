@@ -18,6 +18,7 @@ import { Route as DashboardDashboardRouteImport } from './routes/_dashboard/dash
 import { Route as DashboardApplicationsRouteImport } from './routes/_dashboard/applications'
 import { Route as DashboardAddJobRouteImport } from './routes/_dashboard/add-job'
 import { Route as DashboardJobJobIdRouteImport } from './routes/_dashboard/job.$jobId'
+import { Route as DashboardEditJobJobIdRouteImport } from './routes/_dashboard/edit-job.$jobId'
 
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
@@ -63,6 +64,11 @@ const DashboardJobJobIdRoute = DashboardJobJobIdRouteImport.update({
   path: '/job/$jobId',
   getParentRoute: () => DashboardRoute,
 } as any)
+const DashboardEditJobJobIdRoute = DashboardEditJobJobIdRouteImport.update({
+  id: '/edit-job/$jobId',
+  path: '/edit-job/$jobId',
+  getParentRoute: () => DashboardRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -72,6 +78,7 @@ export interface FileRoutesByFullPath {
   '/applications': typeof DashboardApplicationsRoute
   '/dashboard': typeof DashboardDashboardRoute
   '/settings': typeof DashboardSettingsRoute
+  '/edit-job/$jobId': typeof DashboardEditJobJobIdRoute
   '/job/$jobId': typeof DashboardJobJobIdRoute
 }
 export interface FileRoutesByTo {
@@ -82,6 +89,7 @@ export interface FileRoutesByTo {
   '/applications': typeof DashboardApplicationsRoute
   '/dashboard': typeof DashboardDashboardRoute
   '/settings': typeof DashboardSettingsRoute
+  '/edit-job/$jobId': typeof DashboardEditJobJobIdRoute
   '/job/$jobId': typeof DashboardJobJobIdRoute
 }
 export interface FileRoutesById {
@@ -94,6 +102,7 @@ export interface FileRoutesById {
   '/_dashboard/applications': typeof DashboardApplicationsRoute
   '/_dashboard/dashboard': typeof DashboardDashboardRoute
   '/_dashboard/settings': typeof DashboardSettingsRoute
+  '/_dashboard/edit-job/$jobId': typeof DashboardEditJobJobIdRoute
   '/_dashboard/job/$jobId': typeof DashboardJobJobIdRoute
 }
 export interface FileRouteTypes {
@@ -106,6 +115,7 @@ export interface FileRouteTypes {
     | '/applications'
     | '/dashboard'
     | '/settings'
+    | '/edit-job/$jobId'
     | '/job/$jobId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -116,6 +126,7 @@ export interface FileRouteTypes {
     | '/applications'
     | '/dashboard'
     | '/settings'
+    | '/edit-job/$jobId'
     | '/job/$jobId'
   id:
     | '__root__'
@@ -127,6 +138,7 @@ export interface FileRouteTypes {
     | '/_dashboard/applications'
     | '/_dashboard/dashboard'
     | '/_dashboard/settings'
+    | '/_dashboard/edit-job/$jobId'
     | '/_dashboard/job/$jobId'
   fileRoutesById: FileRoutesById
 }
@@ -202,6 +214,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardJobJobIdRouteImport
       parentRoute: typeof DashboardRoute
     }
+    '/_dashboard/edit-job/$jobId': {
+      id: '/_dashboard/edit-job/$jobId'
+      path: '/edit-job/$jobId'
+      fullPath: '/edit-job/$jobId'
+      preLoaderRoute: typeof DashboardEditJobJobIdRouteImport
+      parentRoute: typeof DashboardRoute
+    }
   }
 }
 
@@ -210,6 +229,7 @@ interface DashboardRouteChildren {
   DashboardApplicationsRoute: typeof DashboardApplicationsRoute
   DashboardDashboardRoute: typeof DashboardDashboardRoute
   DashboardSettingsRoute: typeof DashboardSettingsRoute
+  DashboardEditJobJobIdRoute: typeof DashboardEditJobJobIdRoute
   DashboardJobJobIdRoute: typeof DashboardJobJobIdRoute
 }
 
@@ -218,6 +238,7 @@ const DashboardRouteChildren: DashboardRouteChildren = {
   DashboardApplicationsRoute: DashboardApplicationsRoute,
   DashboardDashboardRoute: DashboardDashboardRoute,
   DashboardSettingsRoute: DashboardSettingsRoute,
+  DashboardEditJobJobIdRoute: DashboardEditJobJobIdRoute,
   DashboardJobJobIdRoute: DashboardJobJobIdRoute,
 }
 
